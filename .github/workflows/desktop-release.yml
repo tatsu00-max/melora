@@ -160,6 +160,7 @@ jobs:
         run: |
           set -euo pipefail
           version="${MELORA_VERSION#desktop-v}"
+          package_version="${version//-/.}"
           arch=x86_64
           mkdir -p dist/tar/Melora dist/portable/Melora dist/deb/DEBIAN dist/deb/usr/lib/melora dist/deb/usr/bin dist/deb/usr/share/applications dist/deb/usr/share/icons/hicolor/256x256/apps dist/rpm/BUILD dist/rpm/RPMS dist/rpm/SOURCES dist/rpm/SPECS dist/rpm/SRPMS AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
           cp target/x86_64-unknown-linux-gnu/release/melora dist/tar/Melora/melora
@@ -183,18 +184,18 @@ jobs:
           printf 'Melora deb package\n' > dist/deb/usr/lib/melora/deb.txt
           ln -s /usr/lib/melora/melora dist/deb/usr/bin/melora
           cp linux/melora.desktop dist/deb/usr/share/applications/melora.desktop
-          sed -i "s/@VERSION@/$version/g" linux/control
+          sed -i "s/@VERSION@/$package_version/g" linux/control
           cp linux/control dist/deb/DEBIAN/control
-          dpkg-deb --root-owner-group -Zxz -z9 --build dist/deb "dist/melora_${version}_amd64.deb"
+          dpkg-deb --root-owner-group -Zxz -z9 --build dist/deb "dist/melora_${package_version}_amd64.deb"
           cp target/x86_64-unknown-linux-gnu/release/melora dist/rpm/SOURCES/melora
           cp linux/melora.desktop dist/rpm/SOURCES/melora.desktop
           cp assets/icon/icon.png dist/rpm/SOURCES/melora.png
           cp ../LICENSE dist/rpm/SOURCES/LICENSE
           cp THIRD_PARTY.md dist/rpm/SOURCES/THIRD_PARTY.md
           cp linux/melora.spec dist/rpm/SPECS/melora.spec
-          sed -i "s/@VERSION@/$version/g" dist/rpm/SPECS/melora.spec
+          sed -i "s/@VERSION@/$package_version/g" dist/rpm/SPECS/melora.spec
           rpmbuild --define "_topdir $(pwd)/dist/rpm" -bb dist/rpm/SPECS/melora.spec
-          cp "dist/rpm/RPMS/x86_64/melora-$version-1.x86_64.rpm" "dist/melora-$version-1.x86_64.rpm"
+          cp "dist/rpm/RPMS/x86_64/melora-$package_version-1.x86_64.rpm" "dist/melora-$version-1.x86_64.rpm"
           cp target/x86_64-unknown-linux-gnu/release/melora AppDir/usr/bin/melora
           printf 'Melora AppImage\n' > AppDir/usr/bin/appimage.txt
           mkdir -p AppDir/usr/share/doc/melora
@@ -232,6 +233,6 @@ jobs:
           name: Melora Desktop Release
           draft: false
           prerelease: ${{ contains(github.ref_name, '-nightly.') }}
-          make_latest: true
+          make_latest: ${{ !contains(github.ref_name, '-nightly.') }}
           generate_release_notes: true
           files: release-assets/*
