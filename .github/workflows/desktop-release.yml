@@ -204,7 +204,7 @@ jobs:
           cp linux/melora.desktop AppDir/usr/share/applications/melora.desktop
           curl -fsSL https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -o /tmp/linuxdeploy.AppImage
           chmod +x /tmp/linuxdeploy.AppImage
-          curl -fsSL https://github.com/linuxdeploy/linuxdeploy-plugin-gtk/releases/download/continuous/linuxdeploy-plugin-gtk-x86_64.AppImage -o /tmp/linuxdeploy-plugin-gtk
+          curl -fsSL https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh -o /tmp/linuxdeploy-plugin-gtk
           chmod +x /tmp/linuxdeploy-plugin-gtk
           PATH="/tmp:$PATH" APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 /tmp/linuxdeploy.AppImage --appdir AppDir --executable target/x86_64-unknown-linux-gnu/release/melora --desktop-file linux/melora.desktop --icon-file assets/icon/icon.png --plugin gtk --output appimage
           mv ./*.AppImage "dist/Melora-$version-linux-$arch.AppImage"
